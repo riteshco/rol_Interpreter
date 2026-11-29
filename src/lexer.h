@@ -2,6 +2,7 @@
 #define LEXER_H
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "token.h"
@@ -11,14 +12,14 @@ public:
     std::string src;
     int cur;
     int line;
-    //int line_start;
+    int line_start;
     int start;
     std::vector<Token> tokens;
 
     Lexer(std::string src) : src(src) {
         cur = 0;
         line = 0;
-    //  line_start = cur;
+        line_start = cur;
     }
 
     bool isAtEnd() {
@@ -38,14 +39,14 @@ public:
         return src[cur];
     }
 
-    void addToken(TokenType type, std::string literal) {
-        std::string lexeme = src.substr(start, cur - start);
-        tokens.push_back(Token(type, lexeme, literal, line));
+    char peekNext() {
+        if(cur + 1 >= src.size()) return '\0';
+        return src[cur+1];
     }
 
-    void addToken(TokenType type) {
-        addToken(type, "");
-    }
+    void addToken(TokenType type, std::string_view str);
+    void addToken(TokenType type);
+    void addToken(TokenType type, double number);
 
     bool match(char expected) {
         if(isAtEnd()) return false;
@@ -55,6 +56,9 @@ public:
     }
 
     void string_literal();
+    void number_literal();
+    void identifier();
+    void block_comment();
 };
 
 

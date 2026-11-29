@@ -2,8 +2,9 @@
 #define TOKEN_H
 
 #include <string>
+#include <string_view>
 
-enum TokenType {
+enum class TokenType {
     OPAREN, CPAREN, OCURLY, CCURLY,
     COMMA, DOT, MINUS, PLUS, SEMICOLON, SLASH, STAR,
 
@@ -15,23 +16,20 @@ enum TokenType {
     STRING, NUMBER, IDENTIFIER,
 
     AND, IF, ELSE, FALSE, FOR, FUN, NIL, OR,
-    PRINT, RETURN, TRUE, VAR, WHILE,
+    PRINT, RETURN, TRUE, VAR, WHILE, CLASS, SUPER, THIS,
 
     TOK_EOF,
 };
 
-class Token {
-public:
+struct Token {
     TokenType type;
-    std::string lexeme;
-    std::string literal;
+    std::string_view lexeme;
     int line;
-
-    Token(TokenType type, std::string lexeme, int line) : type(type), lexeme(lexeme), line(line) {
-        literal = "";
-    }
-
-    Token(TokenType type, std::string lexeme, std::string literal, int line) : type(type), lexeme(lexeme), literal(literal), line(line) {}
+    union Literal {
+        double number;
+        std::string_view str;
+        bool boolean;
+    } literal{};
 };
 
 

@@ -3,7 +3,9 @@
 #include <string>
 #include <sstream>
 #include <vector>
+
 #include "lexer.h"
+#include "ast.h"
 
 void run_interactive_shell() {
     std::string line = "";
@@ -14,6 +16,50 @@ void run_interactive_shell() {
         if(line == "exit" || line == "quit") break;
         std::cout << line << std::endl;
     }
+}
+
+void print_expr(Expr* expr) {
+    std::cout << "( ";
+    switch(expr->type) {
+    case ExprType::BINARY: {
+        print_expr(expr->as.binary.left_expr);
+        BinaryOp bop = expr->as.binary.op;
+        if(bop == BinaryOp::ADD) {
+            std::cout << " + ";
+        } else if(bop == BinaryOp::SUB) {
+            std::cout << " - ";
+        } else if(bop == BinaryOp::MUL) {
+            std::cout << " * ";
+        } else if(bop == BinaryOp::DIV) {
+            std::cout << " / ";
+        } else if(bop == BinaryOp::REM) {
+            std::cout << " % ";
+        }
+        print_expr(expr->as.binary.right_expr);
+        break;
+    }
+    case ExprType::UNARY: {
+        UnaryOp uop = expr->as.unary.op;
+        if(uop == UnaryOp::NEGATE) {
+            std::cout << "-";
+        } else if(uop == UnaryOp::NOT) {
+            std::cout << "!";
+        }
+        print_expr(expr->as.unary.inner_expr);
+        break;
+    }
+    case ExprType::NUMBER:
+        std::cout << expr->as.num_value;
+        break;
+    case ExprType::STRING:
+        std::cout << expr->as.str;
+        break;
+    case ExprType::BOOL:
+        std::cout << std::boolalpha;
+        std::cout << expr->as.boolean;
+        break;
+    }
+    std::cout << " )";
 }
 
 int main(int argc, char* argv[]) {
@@ -28,12 +74,26 @@ int main(int argc, char* argv[]) {
         std::string source = buffer.str();
 
         Lexer *lexer = new Lexer(source);
-        std::cout << lexer->src << std::endl;
+        // std::cout << lexer->src << std::endl;
 
         lexer->scanTokens();
         for(auto toks : lexer->tokens) {
             std::cout << toks.lexeme << std::endl;
         }
+
+        // Expr in{ExprType::NUMBER};
+        // in.as.num_value = 56.42;
+
+        // Expr st{ExprType::STRING};
+        // st.as.str = "Ritesh";
+
+        // Expr bin{ExprType::BINARY};
+        // bin.as.binary.left_expr = &in;
+        // bin.as.binary.op = BinaryOp::ADD;
+        // bin.as.binary.right_expr = &st;
+
+        // print_expr(&bin);
+        // std::cout << std::endl;
     } else {
         run_interactive_shell();
     }
