@@ -1,0 +1,58 @@
+#ifndef PARSER_H
+#define PARSER_H
+
+#include <vector>
+#include "token.h"
+#include "ast.h"
+
+class Parser {
+public:
+    std::vector<Token> tokens;
+    int current = 0;
+
+    Parser(std::vector<Token> tokens) : tokens(tokens) {}
+
+private:
+    Expr expression();
+    Expr equality();
+    Expr comparision();
+
+    template<typename... Types>
+    bool match(Types... types) {
+        for(TokenType type: {types...}) {
+            if(check(type)) {
+                advance();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool check(TokenType type) {
+        if(isAtEnd()) return false;
+        return peek().type == type;
+    }
+
+    Token advance() {
+        if(!isAtEnd()) current++;
+        return previous();
+    }
+
+    bool isAtEnd() { return peek().type == TokenType::TOK_EOF; }
+
+    Token peek() { return tokens[current]; }
+
+    Token previous() { return tokens[current-1]; }
+
+    Expr term();
+
+    Expr factor();
+
+    Expr unary();
+
+    Expr primary();
+
+    Token consume(TokenType type, std::string msg);
+};
+
+#endif //PARSER_H

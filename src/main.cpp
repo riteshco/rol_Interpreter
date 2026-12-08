@@ -6,6 +6,7 @@
 
 #include "lexer.h"
 #include "ast.h"
+#include "parser.h"
 
 void run_interactive_shell() {
     std::string line = "";
@@ -77,7 +78,8 @@ int main(int argc, char* argv[]) {
         // std::cout << lexer->src << std::endl;
 
         lexer->scanTokens();
-        for(auto toks : lexer->tokens) {
+        Parser* parser = new Parser(lexer->tokens);
+        for(auto toks : parser->tokens) {
             std::cout << toks.lexeme << std::endl;
         }
 
