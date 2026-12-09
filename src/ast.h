@@ -12,6 +12,7 @@ enum class ExprType {
     BOOL,
     NIL,
     GROUPING,
+    TERNARY,
 };
 
 enum class UnaryOp {
@@ -43,6 +44,11 @@ struct Expr {
             BinaryOp op;
             Expr* right_expr;
         } binary;
+        struct {
+            Expr* condition;
+            Expr* then_branch;
+            Expr* else_branch;
+        } ternary;
     } as{};
 };
 

@@ -51,6 +51,7 @@ private:
     Expr primary();
     Token consume(TokenType type, std::string msg);
     Expr comma();
+    Expr ternary();
 };
 
 #endif //PARSER_H

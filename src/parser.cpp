@@ -19,11 +19,11 @@ Expr Parser::expression() {
 }
 
 Expr Parser::comma() {
-    Expr expr = equality();
+    Expr expr = ternary();
 
     while(match(TokenType::COMMA)) {
         Token op = previous();
-        Expr right = equality();
+        Expr right = ternary();
 
         expr = Expr {
             .type = ExprType::BINARY,
@@ -32,6 +32,29 @@ Expr Parser::comma() {
                     .left_expr = new Expr(std::move(expr)),
                     .op = BinaryOp::COMMA,
                     .right_expr = new Expr(std::move(right))
+                }
+            }
+        };
+    }
+
+    return expr;
+}
+
+Expr Parser::ternary() {
+    Expr expr = equality();
+
+    if(match(TokenType::QUESTION)) {
+        Expr then_branch = expression();
+        consume(TokenType::COLON, "Expect ':' after then branch in ternary expression");
+        Expr else_branch = ternary();
+
+        expr = Expr {
+            .type = ExprType::TERNARY,
+            .as = {
+                .ternary = {
+                    .condition = new Expr(std::move(expr)),
+                    .then_branch = new Expr(std::move(then_branch)),
+                    .else_branch = new Expr(std::move(else_branch))
                 }
             }
         };
@@ -155,6 +178,7 @@ Expr Parser::primary() {
     }
 
     report_error(peek(), "Expect expression");
+    return {};
 }
 
 Token Parser::consume(TokenType type, std::string msg) {
