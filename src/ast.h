@@ -21,7 +21,7 @@ enum class UnaryOp {
 UnaryOp to_unary_op(TokenType type);
 
 enum class BinaryOp {
-    ADD, SUB, MUL, DIV, REM, GREATER, GREATER_EQUAL, LESS, LESS_EQUAL, NOT_EQUAL, EQUAL
+    ADD, SUB, MUL, DIV, REM, GREATER, GREATER_EQUAL, LESS, LESS_EQUAL, NOT_EQUAL, EQUAL, COMMA
 };
 
 BinaryOp to_binary_op(TokenType type);

@@ -25,16 +25,43 @@ void print_expr(Expr* expr) {
     case ExprType::BINARY: {
         print_expr(expr->as.binary.left_expr);
         BinaryOp bop = expr->as.binary.op;
-        if(bop == BinaryOp::ADD) {
+        switch(bop) {
+        case BinaryOp::ADD:
             std::cout << " + ";
-        } else if(bop == BinaryOp::SUB) {
+            break;
+        case BinaryOp::SUB:
             std::cout << " - ";
-        } else if(bop == BinaryOp::MUL) {
+            break;
+        case BinaryOp::MUL:
             std::cout << " * ";
-        } else if(bop == BinaryOp::DIV) {
+            break;
+        case BinaryOp::DIV:
             std::cout << " / ";
-        } else if(bop == BinaryOp::REM) {
+            break;
+        case BinaryOp::REM:
             std::cout << " % ";
+            break;
+        case BinaryOp::GREATER:
+            std::cout << " > ";
+            break;
+        case BinaryOp::GREATER_EQUAL:
+            std::cout << " >= ";
+            break;
+        case BinaryOp::LESS:
+            std::cout << " < ";
+            break;
+        case BinaryOp::LESS_EQUAL:
+            std::cout << " <= ";
+            break;
+        case BinaryOp::NOT_EQUAL:
+            std::cout << " != ";
+            break;
+        case BinaryOp::EQUAL:
+            std::cout << " == ";
+            break;
+        case BinaryOp::COMMA:
+            std::cout << ", ";
+            break;
         }
         print_expr(expr->as.binary.right_expr);
         break;
@@ -59,6 +86,9 @@ void print_expr(Expr* expr) {
         std::cout << std::boolalpha;
         std::cout << expr->as.boolean;
         break;
+    case ExprType::GROUPING:
+        print_expr(expr->as.grouping_expr);
+        break;
     }
     std::cout << " )";
 }
@@ -82,6 +112,7 @@ int main(int argc, char* argv[]) {
         for(auto toks : parser->tokens) {
             std::cout << toks.lexeme << std::endl;
         }
+        Expr expression = parser->parse();
 
         // Expr in{ExprType::NUMBER};
         // in.as.num_value = 56.42;
@@ -94,7 +125,7 @@ int main(int argc, char* argv[]) {
         // bin.as.binary.op = BinaryOp::ADD;
         // bin.as.binary.right_expr = &st;
 
-        // print_expr(&bin);
+        print_expr(&expression);
         // std::cout << std::endl;
     } else {
         run_interactive_shell();

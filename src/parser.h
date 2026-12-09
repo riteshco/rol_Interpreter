@@ -11,6 +11,7 @@ public:
     int current = 0;
 
     Parser(std::vector<Token> tokens) : tokens(tokens) {}
+    Expr parse();
 
 private:
     Expr expression();
@@ -45,14 +46,11 @@ private:
     Token previous() { return tokens[current-1]; }
 
     Expr term();
-
     Expr factor();
-
     Expr unary();
-
     Expr primary();
-
     Token consume(TokenType type, std::string msg);
+    Expr comma();
 };
 
 #endif //PARSER_H

@@ -10,8 +10,34 @@ void report_error(const Token& token, std::string msg) {
     }
 }
 
+Expr Parser::parse() {
+    return expression();
+}
+
 Expr Parser::expression() {
-    return equality();
+    return comma();
+}
+
+Expr Parser::comma() {
+    Expr expr = equality();
+
+    while(match(TokenType::COMMA)) {
+        Token op = previous();
+        Expr right = equality();
+
+        expr = Expr {
+            .type = ExprType::BINARY,
+            .as = {
+                .binary = {
+                    .left_expr = new Expr(std::move(expr)),
+                    .op = BinaryOp::COMMA,
+                    .right_expr = new Expr(std::move(right))
+                }
+            }
+        };
+    }
+
+    return expr;
 }
 
 Expr Parser::equality() {
@@ -127,7 +153,8 @@ Expr Parser::primary() {
         ex.as.grouping_expr = new Expr(std::move(expr));
         return ex;
     }
-    return {};
+
+    report_error(peek(), "Expect expression");
 }
 
 Token Parser::consume(TokenType type, std::string msg) {
