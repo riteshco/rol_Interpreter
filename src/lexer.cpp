@@ -65,7 +65,7 @@ void Lexer::number_literal() {
         while(std::isdigit(peek())) advance();
     }
 
-    std::string num_str = src.substr(start, cur - start);
+    std::string num_str{src.substr(start, cur - start)};
     double num = std::stod(num_str);
     addToken(TokenType::NUMBER, num);
 }
@@ -135,6 +135,7 @@ void Lexer::scanToken() {
     case '*': addToken(TokenType::STAR); break;
     case '?': addToken(TokenType::QUESTION); break;
     case ':': addToken(TokenType::COLON); break;
+    case '%': addToken(TokenType::PERCENT); break;
     case '!': addToken(match('=') ? TokenType::BANG_EQUAL : TokenType::BANG); break;
     case '=': addToken(match('=') ? TokenType::EQUAL_EQUAL : TokenType::EQUAL); break;
     case '<': addToken(match('=') ? TokenType::LESS_EQUAL : TokenType::LESS); break;

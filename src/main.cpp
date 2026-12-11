@@ -7,6 +7,7 @@
 #include "lexer.h"
 #include "ast.h"
 #include "parser.h"
+#include "interpreter.h"
 
 void run_interactive_shell() {
     std::string line = "";
@@ -113,7 +114,9 @@ int main(int argc, char* argv[]) {
             std::cout << toks.lexeme << std::endl;
         }
         Expr expression = parser->parse();
-
+        // std::cout << expression.as.ternary.then_branch->as.num_value << std::endl;
+        Interpreter* interpreter = new Interpreter();
+        interpreter->interpret(expression);
         // Expr in{ExprType::NUMBER};
         // in.as.num_value = 56.42;
 

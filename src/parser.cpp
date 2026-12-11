@@ -116,7 +116,7 @@ Expr Parser::term() {
 Expr Parser::factor() {
     Expr expr = unary();
 
-    while(match(TokenType::SLASH, TokenType::STAR)) {
+    while(match(TokenType::SLASH, TokenType::STAR, TokenType::PERCENT)) {
         Token op = previous();
         Expr right = unary();
         Expr ex{ExprType::BINARY};
@@ -175,6 +175,44 @@ Expr Parser::primary() {
         Expr ex{ExprType::GROUPING};
         ex.as.grouping_expr = new Expr(std::move(expr));
         return ex;
+    }
+
+    if(match(TokenType::COMMA)) {
+        report_error(previous(), "Missing left-hand operand");
+        ternary();
+        return Expr{.type = ExprType::NIL};
+    }
+
+    if(match(TokenType::QUESTION)) {
+        report_error(previous(), "Missing left-hand operand");
+        expression();
+        consume(TokenType::COLON, "Expect ':' after then branch of ternary expression");
+        ternary();
+        return Expr{.type = ExprType::NIL};
+    }
+
+    if(match(TokenType::BANG_EQUAL, TokenType::EQUAL_EQUAL)) {
+        report_error(previous(), "Missing left-hand operand");
+        comparision();
+        return Expr{.type = ExprType::NIL};
+    }
+
+    if(match(TokenType::GREATER, TokenType::GREATER_EQUAL, TokenType::LESS, TokenType::LESS_EQUAL)) {
+        report_error(previous(), "Missing left-hand operand");
+        term();
+        return Expr{.type = ExprType::NIL};
+    }
+
+    if(match(TokenType::MINUS, TokenType::PLUS)) {
+        report_error(previous(), "Missing left-hand operand");
+        factor();
+        return Expr{.type = ExprType::NIL};
+    }
+
+    if(match(TokenType::SLASH, TokenType::STAR, TokenType::PERCENT)) {
+        report_error(previous(), "Missing left-hand operand");
+        factor();
+        return Expr{.type = ExprType::NIL};
     }
 
     report_error(peek(), "Expect expression");

@@ -9,14 +9,14 @@
 
 class Lexer {
 public:
-    std::string src;
+    std::string_view src;
     int cur;
     int line;
     int line_start;
     int start;
     std::vector<Token> tokens;
 
-    Lexer(std::string src) : src(src) {
+    Lexer(std::string_view src) : src(src) {
         cur = 0;
         line = 0;
         line_start = cur;
