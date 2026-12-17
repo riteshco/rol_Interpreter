@@ -110,13 +110,13 @@ int main(int argc, char* argv[]) {
 
         lexer->scanTokens();
         Parser* parser = new Parser(lexer->tokens);
-        for(auto toks : parser->tokens) {
-            std::cout << toks.lexeme << std::endl;
-        }
-        Expr expression = parser->parse();
+        // for(auto toks : parser->tokens) {
+        //     std::cout << toks.lexeme << std::endl;
+        // }
+        std::vector<Stmt> stmts = parser->parse();
         // std::cout << expression.as.ternary.then_branch->as.num_value << std::endl;
         Interpreter* interpreter = new Interpreter();
-        interpreter->interpret(expression);
+        interpreter->interpret(stmts);
         // Expr in{ExprType::NUMBER};
         // in.as.num_value = 56.42;
 
@@ -128,7 +128,7 @@ int main(int argc, char* argv[]) {
         // bin.as.binary.op = BinaryOp::ADD;
         // bin.as.binary.right_expr = &st;
 
-        print_expr(&expression);
+        // print_expr(&expression);
         // std::cout << std::endl;
     } else {
         run_interactive_shell();

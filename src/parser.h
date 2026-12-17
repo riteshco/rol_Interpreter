@@ -11,9 +11,17 @@ public:
     int current = 0;
 
     Parser(std::vector<Token> tokens) : tokens(tokens) {}
-    Expr parse();
+    std::vector<Stmt> parse();
 
 private:
+    Stmt declaration();
+
+    Stmt varDeclaration();
+    Stmt statement();
+
+    Stmt printStmt();
+    Stmt expressionStmt();
+
     Expr expression();
     Expr equality();
     Expr comparision();

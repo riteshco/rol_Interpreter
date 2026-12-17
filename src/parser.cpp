@@ -10,8 +10,66 @@ void report_error(const Token& token, std::string msg) {
     }
 }
 
-Expr Parser::parse() {
-    return expression();
+std::vector<Stmt> Parser::parse() {
+    std::vector<Stmt> stmts;
+    while(!isAtEnd()) {
+        stmts.push_back(declaration());
+    }
+    return stmts;
+}
+
+Stmt Parser::declaration() {
+    if(match(TokenType::VAR)) return varDeclaration();
+    return statement();
+}
+
+Stmt Parser::varDeclaration() {
+    Token name = consume(TokenType::IDENTIFIER, "Expect variable name.");
+
+    Expr* initializer = nullptr;
+    if(match(TokenType::EQUAL)) {
+        initializer = new Expr(std::move(expression()));
+    }
+
+    consume(TokenType::SEMICOLON, "Expected ';' at the end of the variable declaration");
+    return Stmt {
+        .type = StmtType::VAR,
+        .as = {
+            .var = {
+                .name = name,
+                .initializer = initializer,
+            }
+        }
+    };
+}
+
+Stmt Parser::statement() {
+    if(match(TokenType::PRINT)) return printStmt();
+
+    return expressionStmt();
+}
+
+Stmt Parser::printStmt() {
+    Expr value = expression();
+    consume(TokenType::SEMICOLON, "Expected ';' at the end of the print statement");
+    return Stmt {
+        .type = StmtType::PRINT,
+        .as = {
+            .expr = new Expr(std::move(value))
+        }
+    };
+}
+
+Stmt Parser::expressionStmt() {
+    Expr expr = expression();
+    consume(TokenType::SEMICOLON, "Expected ';' at the end of the expression statement");
+
+    return Stmt{
+        .type = StmtType::EXPRESSION,
+        .as = {
+            .expr = new Expr(std::move(expr))
+        }
+    };
 }
 
 Expr Parser::expression() {
@@ -175,6 +233,15 @@ Expr Parser::primary() {
         Expr ex{ExprType::GROUPING};
         ex.as.grouping_expr = new Expr(std::move(expr));
         return ex;
+    }
+
+    if(match(TokenType::IDENTIFIER)) {
+        return Expr {
+            .type = ExprType::VARIABLE,
+            .as = {
+                .var_name = previous(),
+            }
+        };
     }
 
     if(match(TokenType::COMMA)) {

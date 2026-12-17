@@ -23,6 +23,61 @@ bool is_equal(const Value& a, const Value& b) {
     return false;
 }
 
+void Interpreter::interpret(std::vector<Stmt>& stmts) {
+    for(auto& s: stmts) {
+        eval_stmt(s);
+    }
+}
+
+void Interpreter::eval_stmt(const Stmt& stmt) {
+    switch (stmt.type) {
+    case StmtType::PRINT: {
+        Value val = eval_expr(*stmt.as.expr);
+        std::cout << stringify(val) << std::endl;
+        break;
+    }
+    case StmtType::EXPRESSION: {
+        eval_expr(*stmt.as.expr);
+        break;
+    }
+    case StmtType::VAR: {
+        Value val = Value::nil();
+        if (stmt.as.var.initializer != nullptr) {
+            val = eval_expr(*stmt.as.var.initializer);
+        }
+        env.define(stmt.as.var.name.lexeme, val);
+        break;
+    }
+    default:
+        std::runtime_error("Unknown statment type");
+    }
+}
+
+Value Interpreter::eval_expr(const Expr& exp) {
+    switch (exp.type) {
+    case ExprType::NIL:
+        return Value::nil();
+    case ExprType::NUMBER:
+        return Value::from_number(exp.as.num_value);
+    case ExprType::STRING:
+        return Value::from_string(exp.as.str);
+    case ExprType::BOOL:
+        return Value::from_bool(exp.as.boolean);
+    case ExprType::GROUPING:
+        return eval_expr(*exp.as.grouping_expr);
+    case ExprType::UNARY:
+        return eval_unary(exp);
+    case ExprType::BINARY:
+        return eval_binary(exp);
+    case ExprType::TERNARY:
+        return eval_ternary(exp);
+    case ExprType::VARIABLE:
+        return env.get(exp.as.var_name);
+    default:
+        return Value::nil();
+    }
+}
+
 std::string Interpreter::stringify(const Value& val) {
     switch (val.type) {
     case ValueType::NIL: return "nil";
@@ -41,7 +96,7 @@ std::string Interpreter::stringify(const Value& val) {
 }
 
 Value Interpreter::eval_unary(const Expr& exp) {
-    Value right = evalexpr(*exp.as.unary.inner_expr);
+    Value right = eval_expr(*exp.as.unary.inner_expr);
 
     switch (exp.as.unary.op) {
     case UnaryOp::NOT:
@@ -57,8 +112,8 @@ Value Interpreter::eval_unary(const Expr& exp) {
 }
 
 Value Interpreter::eval_binary(const Expr& exp) {
-    Value left = evalexpr(*exp.as.binary.left_expr);
-    Value right = evalexpr(*exp.as.binary.right_expr);
+    Value left = eval_expr(*exp.as.binary.left_expr);
+    Value right = eval_expr(*exp.as.binary.right_expr);
 
     switch (exp.as.binary.op) {
     case BinaryOp::ADD:
@@ -67,6 +122,12 @@ Value Interpreter::eval_binary(const Expr& exp) {
         }
         if(left.is_string() && right.is_string()) {
             return Value::from_string(*left.as.str + *right.as.str);
+        }
+        if(left.is_string() && right.is_number()) {
+            return Value::from_string(*left.as.str + std::to_string(right.as.number));
+        }
+        if(left.is_number() && right.is_string()) {
+            return Value::from_string(std::to_string(left.as.number) + *right.as.str);
         }
         throw std::runtime_error("Operands must be both numbers or both strings");
     case BinaryOp::SUB:
@@ -77,6 +138,7 @@ Value Interpreter::eval_binary(const Expr& exp) {
         return Value::from_number(left.as.number * right.as.number);
     case BinaryOp::DIV:
         check_number_operands(left, right);
+        if(right.as.number == 0) throw std::runtime_error("the denominator in division operation is zero!");
         return Value::from_number(left.as.number / right.as.number);
     case BinaryOp::REM:
         check_number_operands(left, right);
@@ -104,11 +166,11 @@ Value Interpreter::eval_binary(const Expr& exp) {
 
 
 Value Interpreter::eval_ternary(const Expr& exp) {
-    Value cond = evalexpr(*exp.as.ternary.condition);
+    Value cond = eval_expr(*exp.as.ternary.condition);
 
     if(is_truthy(cond)) {
-        return evalexpr(*exp.as.ternary.then_branch);
+        return eval_expr(*exp.as.ternary.then_branch);
     } else {
-        return evalexpr(*exp.as.ternary.else_branch);
+        return eval_expr(*exp.as.ternary.else_branch);
     }
 }

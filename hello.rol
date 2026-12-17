@@ -1,13 +1,21 @@
-"Ritesh"
-5 + 5
-35 + 34
-4 * 2 + 2 == 2 / 4 * (5 + 3)
-5 > 3 ? 2 : 1
+4.2131;
+"yayyy";
+"Ritesh";
+5 + 5;
+35 + 34;
+4 * 2 + 2 == 2 / 4 * (5 + 3);
+5 > 3 ? 2 : 1;
+print "K";
+print 35 + 34;
+5 * 2;
+print true;
+print false;
 
-5 * 2
+var language = "rol";
+var he;
+print he;
+print language;
 
-
-/* var language = "loxy" */
 // print "Hello, World!"
 
 /*

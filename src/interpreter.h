@@ -4,40 +4,22 @@
 #include <cmath>
 #include <stdexcept>
 #include <iostream>
+#include <vector>
 
 #include "ast.h"
 #include "value.h"
+#include "environment.h"
 
 class Interpreter {
 public:
-    void interpret(const Expr& exp) {
-        Value val = evalexpr(exp);
-        std::cout << stringify(val) << std::endl;
-    }
+    void interpret(std::vector<Stmt>& stmts);
 
-    Value evalexpr(const Expr& exp) {
-        switch (exp.type) {
-        case ExprType::NIL:
-            return Value::nil();
-        case ExprType::NUMBER:
-            return Value::from_number(exp.as.num_value);
-        case ExprType::STRING:
-            return Value::from_string(exp.as.str);
-        case ExprType::BOOL:
-            return Value::from_bool(exp.as.boolean);
-        case ExprType::GROUPING:
-            return evalexpr(*exp.as.grouping_expr);
-        case ExprType::UNARY:
-            return eval_unary(exp);
-        case ExprType::BINARY:
-            return eval_binary(exp);
-        case ExprType::TERNARY:
-            return eval_ternary(exp);
-        default:
-            return Value::nil();
-        }
-    }
 private:
+    Environment env;
+
+    void eval_stmt(const Stmt& stmt);
+
+    Value eval_expr(const Expr& exp);
     Value eval_unary(const Expr& exp);
     Value eval_binary(const Expr& exp);
     Value eval_ternary(const Expr& exp);
