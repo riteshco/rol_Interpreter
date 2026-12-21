@@ -20,9 +20,11 @@ private:
     Stmt statement();
 
     Stmt printStmt();
+    Stmt block();
     Stmt expressionStmt();
 
     Expr expression();
+    Expr assignment();
     Expr equality();
     Expr comparision();
 

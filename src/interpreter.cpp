@@ -45,12 +45,26 @@ void Interpreter::eval_stmt(const Stmt& stmt) {
         if (stmt.as.var.initializer != nullptr) {
             val = eval_expr(*stmt.as.var.initializer);
         }
-        env.define(stmt.as.var.name.lexeme, val);
+        env->define(stmt.as.var.name.lexeme, val);
+        break;
+    }
+    case StmtType::BLOCK: {
+        Environment block_env{env};
+        execute_block(*stmt.as.block.statements, &block_env);
         break;
     }
     default:
         std::runtime_error("Unknown statment type");
     }
+}
+
+void Interpreter::execute_block(const std::vector<Stmt>& stmts, Environment* block_env) {
+    Environment* prev = env;
+    env = block_env;
+    for(auto& s: stmts) {
+        eval_stmt(s);
+    }
+    env = prev;
 }
 
 Value Interpreter::eval_expr(const Expr& exp) {
@@ -72,7 +86,12 @@ Value Interpreter::eval_expr(const Expr& exp) {
     case ExprType::TERNARY:
         return eval_ternary(exp);
     case ExprType::VARIABLE:
-        return env.get(exp.as.var_name);
+        return env->get(exp.as.var_name);
+    case ExprType::ASSIGN: {
+        Value value = eval_expr(*exp.as.assign.val);
+        env->assign(exp.as.assign.name, value);
+        return value;
+    }
     default:
         return Value::nil();
     }

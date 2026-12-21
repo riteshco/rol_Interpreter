@@ -1,20 +1,61 @@
+var a = "global a";
+var b = "global b";
+var c = "global c";
+{
+  var a = "outer a";
+  var b = "outer b";
+  {
+    var a = "inner a";
+    print a;
+    print b;
+    print c;
+  }
+  print a;
+  print b;
+  print c;
+}
+print a;
+print b;
+print c;
+
+
+
+/*
 4.2131;
 "yayyy";
 "Ritesh";
 5 + 5;
 35 + 34;
 4 * 2 + 2 == 2 / 4 * (5 + 3);
+*/
+
+/*
 5 > 3 ? 2 : 1;
+
+var o = 12;
+{
+  var r = 5;
+  print r;
+  print o;
+  var o = 2;
+  print o;
+}
+//print r;
+print o;
+*/
+
+/*
 print "K";
 print 35 + 34;
 5 * 2;
 print true;
 print false;
 
-var language = "rol";
+var language = "yooo boiiii";
 var he;
 print he;
 print language;
+*/
 
 // print "Hello, World!"
 

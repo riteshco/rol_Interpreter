@@ -45,7 +45,7 @@ Stmt Parser::varDeclaration() {
 
 Stmt Parser::statement() {
     if(match(TokenType::PRINT)) return printStmt();
-
+    if(match(TokenType::OCURLY)) return block();
     return expressionStmt();
 }
 
@@ -57,6 +57,24 @@ Stmt Parser::printStmt() {
         .as = {
             .expr = new Expr(std::move(value))
         }
+    };
+}
+
+Stmt Parser::block() {
+    auto statements = new std::vector<Stmt>();
+
+    while(!check(TokenType::CCURLY) && !isAtEnd()) {
+        statements->push_back(declaration());
+    }
+
+    consume(TokenType::CCURLY, "Expected '}' at the end of a block");
+    return Stmt {
+        .type = StmtType::BLOCK,
+        .as = {
+            .block = {
+                .statements = statements,
+            },
+        },
     };
 }
 
@@ -76,12 +94,36 @@ Expr Parser::expression() {
     return comma();
 }
 
-Expr Parser::comma() {
+Expr Parser::assignment() {
     Expr expr = ternary();
+
+    if(match(TokenType::EQUAL)) {
+        Token equals = previous();
+        Expr value = assignment();
+
+        if(expr.type == ExprType::VARIABLE) {
+            return Expr {
+                .type = ExprType::ASSIGN,
+                .as = {
+                    .assign = {
+                        .name = expr.as.var_name,
+                        .val = new Expr(std::move(value)),
+                    },
+                },
+            };
+        }
+        report_error(equals, "Invalid assignment target.");
+    }
+
+    return expr;
+}
+
+Expr Parser::comma() {
+    Expr expr = assignment();
 
     while(match(TokenType::COMMA)) {
         Token op = previous();
-        Expr right = ternary();
+        Expr right = assignment();
 
         expr = Expr {
             .type = ExprType::BINARY,

@@ -11,6 +11,12 @@
 
 class Environment {
 public:
+    Environment* enclosing;
+
+    Environment(): enclosing(nullptr) {}
+
+    Environment(Environment* enclosing): enclosing(enclosing) {}
+
     void define(std::string_view name, const Value& val) {
         values[name] = val;
     }
@@ -21,9 +27,25 @@ public:
             return it->second;
         }
 
+        if(enclosing != nullptr) return enclosing->get(name);
+
         throw std::runtime_error(
-            "[line " + std::to_string(name.line) + "] Undefined variable '"
-            + std::string(name.lexeme) + "'.");
+            "[line " + std::to_string(name.line) + "] Undefined variable '" + std::string(name.lexeme) + "'.");
+    }
+
+    void assign(const Token& name, const Value& val) {
+        auto it = values.find(name.lexeme);
+        if(it != values.end()) {
+            it->second = val;
+            return;
+        }
+
+        if(enclosing != nullptr) {
+            enclosing->assign(name, val);
+            return;
+        }
+
+        throw std::runtime_error("[line " + std::to_string(name.line) + "] Undefined variable '" + std::string(name.lexeme) + "'.");
     }
 private:
     std::unordered_map<std::string_view, Value> values;

@@ -1,12 +1,15 @@
 #ifndef AST_H
 #define AST_H
 
-#include "token.h"
+#include <vector>
 #include <cassert>
+
+#include "token.h"
 
 enum class ExprType {
     BINARY, UNARY, NUMBER, STRING,
     BOOL, NIL, GROUPING, TERNARY, VARIABLE,
+    ASSIGN,
 };
 
 enum class UnaryOp {
@@ -45,11 +48,15 @@ struct Expr {
             Expr* then_branch;
             Expr* else_branch;
         } ternary;
+        struct{
+            Token name;
+            Expr* val;
+        } assign;
     } as{};
 };
 
 enum class StmtType {
-    EXPRESSION, PRINT, VAR,
+    EXPRESSION, PRINT, VAR, BLOCK,
 };
 
 struct Stmt {
@@ -61,6 +68,9 @@ struct Stmt {
             Token name;
             Expr* initializer;
         } var;
+        struct {
+            std::vector<Stmt>* statements;
+        } block;
     } as{};
 };
 

@@ -12,12 +12,16 @@
 
 class Interpreter {
 public:
+    Interpreter() : env(&globals) {}
+
     void interpret(std::vector<Stmt>& stmts);
 
 private:
-    Environment env;
+    Environment globals;
+    Environment* env;
 
     void eval_stmt(const Stmt& stmt);
+    void execute_block(const std::vector<Stmt>& stmts, Environment* block_env);
 
     Value eval_expr(const Expr& exp);
     Value eval_unary(const Expr& exp);
