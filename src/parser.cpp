@@ -10,6 +10,22 @@ void report_error(const Token& token, std::string msg) {
     }
 }
 
+ReplInput Parser::parse_repl() {
+    if (check(TokenType::VAR) || check(TokenType::PRINT) || check(TokenType::OCURLY)) {
+        return parse();
+    }
+
+    int save_current = current;
+
+    try {
+    Expr exp = expression();
+    if(isAtEnd()) return exp;
+    } catch (std::runtime_error&) {}
+
+    current = save_current;
+    return parse();
+}
+
 std::vector<Stmt> Parser::parse() {
     std::vector<Stmt> stmts;
     while(!isAtEnd()) {

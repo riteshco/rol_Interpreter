@@ -18,11 +18,11 @@ public:
     Environment(Environment* enclosing): enclosing(enclosing) {}
 
     void define(std::string_view name, const Value& val) {
-        values[name] = val;
+        values[std::string(name)] = val;
     }
 
     Value get(const Token& name) {
-        auto it = values.find(name.lexeme);
+        auto it = values.find(std::string(name.lexeme));
         if(it != values.end()) {
             return it->second;
         }
@@ -34,7 +34,7 @@ public:
     }
 
     void assign(const Token& name, const Value& val) {
-        auto it = values.find(name.lexeme);
+        auto it = values.find(std::string(name.lexeme));
         if(it != values.end()) {
             it->second = val;
             return;
@@ -48,7 +48,7 @@ public:
         throw std::runtime_error("[line " + std::to_string(name.line) + "] Undefined variable '" + std::string(name.lexeme) + "'.");
     }
 private:
-    std::unordered_map<std::string_view, Value> values;
+    std::unordered_map<std::string, Value> values;
 };
 
 #endif // ENVIRONMENT_H

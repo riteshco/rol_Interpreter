@@ -23,6 +23,11 @@ bool is_equal(const Value& a, const Value& b) {
     return false;
 }
 
+void Interpreter::interpret_expr(const Expr& expr) {
+    Value value = eval_expr(expr);
+    std::cout << stringify(value) << std::endl;
+}
+
 void Interpreter::interpret(std::vector<Stmt>& stmts) {
     for(auto& s: stmts) {
         eval_stmt(s);

@@ -2,8 +2,11 @@
 #define PARSER_H
 
 #include <vector>
+#include <variant>
 #include "token.h"
 #include "ast.h"
+
+using ReplInput = std::variant<std::vector<Stmt>, Expr>;
 
 class Parser {
 public:
@@ -12,6 +15,7 @@ public:
 
     Parser(std::vector<Token> tokens) : tokens(tokens) {}
     std::vector<Stmt> parse();
+    ReplInput parse_repl();
 
 private:
     Stmt declaration();

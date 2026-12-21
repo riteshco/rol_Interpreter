@@ -11,12 +11,26 @@
 
 void run_interactive_shell() {
     std::string line = "";
+    Interpreter interpreter;
     for(;;) {
         std::cout << "> ";
         getline(std::cin, line);
         if(line == "") break;
         if(line == "exit" || line == "quit") break;
-        std::cout << line << std::endl;
+
+        Lexer lexer(line);
+        lexer.scanTokens();
+
+        Parser parser(lexer.tokens);
+        ReplInput result = parser.parse_repl();
+
+        if(std::holds_alternative<Expr>(result)) {
+            interpreter.interpret_expr(std::get<Expr>(result));
+        } else {
+            auto stmts = std::get<std::vector<Stmt>>(result);
+            interpreter.interpret(stmts);
+        }
+
     }
 }
 

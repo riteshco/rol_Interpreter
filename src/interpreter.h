@@ -15,6 +15,7 @@ public:
     Interpreter() : env(&globals) {}
 
     void interpret(std::vector<Stmt>& stmts);
+    void interpret_expr(const Expr& expr);
 
 private:
     Environment globals;
