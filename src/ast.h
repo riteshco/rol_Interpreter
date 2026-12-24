@@ -9,7 +9,7 @@
 enum class ExprType {
     BINARY, UNARY, NUMBER, STRING,
     BOOL, NIL, GROUPING, TERNARY, VARIABLE,
-    ASSIGN,
+    ASSIGN, LOGICAL,
 };
 
 enum class UnaryOp {
@@ -24,6 +24,12 @@ enum class BinaryOp {
 };
 
 BinaryOp to_binary_op(TokenType type);
+
+enum class LogicalOp {
+    AND, OR,
+};
+
+LogicalOp to_logical_op(TokenType type);
 
 struct Expr {
     ExprType type;
@@ -52,11 +58,16 @@ struct Expr {
             Token name;
             Expr* val;
         } assign;
+        struct {
+            Expr* left;
+            LogicalOp op;
+            Expr* right;
+        } logical;
     } as{};
 };
 
 enum class StmtType {
-    EXPRESSION, PRINT, VAR, BLOCK,
+    EXPRESSION, PRINT, VAR, BLOCK, IF, WHILE,
 };
 
 struct Stmt {
@@ -71,6 +82,15 @@ struct Stmt {
         struct {
             std::vector<Stmt>* statements;
         } block;
+        struct {
+            Expr* cond;
+            Stmt* thenBranch;
+            Stmt* elseBranch;
+        } ifst;
+        struct {
+            Expr* cond;
+            Stmt* body;
+        } whilest;
     } as{};
 };
 

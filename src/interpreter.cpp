@@ -58,6 +58,21 @@ void Interpreter::eval_stmt(const Stmt& stmt) {
         execute_block(*stmt.as.block.statements, &block_env);
         break;
     }
+    case StmtType::IF: {
+        Value val = eval_expr(*stmt.as.ifst.cond);
+        if(is_truthy(val)) {
+            eval_stmt(*stmt.as.ifst.thenBranch);
+        } else if(stmt.as.ifst.elseBranch != nullptr) {
+            eval_stmt(*stmt.as.ifst.elseBranch);
+        }
+        break;
+    }
+    case StmtType::WHILE: {
+        while(is_truthy(eval_expr(*stmt.as.whilest.cond))) {
+            eval_stmt(*stmt.as.whilest.body);
+        }
+        break;
+    }
     default:
         std::runtime_error("Unknown statment type");
     }
@@ -96,6 +111,16 @@ Value Interpreter::eval_expr(const Expr& exp) {
         Value value = eval_expr(*exp.as.assign.val);
         env->assign(exp.as.assign.name, value);
         return value;
+    }
+    case ExprType::LOGICAL: {
+        Value left_val = eval_expr(*exp.as.logical.left);
+        if(exp.as.logical.op == LogicalOp::OR) {
+            if(is_truthy(left_val)) return left_val;
+        } else {
+            if(!is_truthy(left_val)) return left_val;
+        }
+
+        return eval_expr(*exp.as.logical.right);
     }
     default:
         return Value::nil();

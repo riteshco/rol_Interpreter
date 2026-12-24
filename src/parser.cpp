@@ -62,6 +62,9 @@ Stmt Parser::varDeclaration() {
 Stmt Parser::statement() {
     if(match(TokenType::PRINT)) return printStmt();
     if(match(TokenType::OCURLY)) return block();
+    if(match(TokenType::IF)) return ifStmt();
+    if(match(TokenType::WHILE)) return whileStmt();
+    if(match(TokenType::FOR)) return forStmt();
     return expressionStmt();
 }
 
@@ -77,7 +80,7 @@ Stmt Parser::printStmt() {
 }
 
 Stmt Parser::block() {
-    auto statements = new std::vector<Stmt>();
+    auto* statements = new std::vector<Stmt>();
 
     while(!check(TokenType::CCURLY) && !isAtEnd()) {
         statements->push_back(declaration());
@@ -92,6 +95,129 @@ Stmt Parser::block() {
             },
         },
     };
+}
+
+Stmt Parser::ifStmt() {
+    consume(TokenType::OPAREN, "Expected '(' after if in if statement");
+    Expr expr = expression();
+    consume(TokenType::CPAREN, "Expected ')' after the condition in if statement");
+
+    Stmt thenBranch = statement();
+    Stmt* elseBranch = nullptr;
+    if(match(TokenType::ELSE)) {
+        elseBranch = new Stmt(std::move(statement()));
+    }
+
+    return Stmt{
+        .type = StmtType::IF,
+        .as = {
+            .ifst = {
+                .cond = new Expr(std::move(expr)),
+                .thenBranch = new Stmt(std::move(thenBranch)),
+                .elseBranch = elseBranch,
+            },
+        },
+    };
+}
+
+Stmt Parser::whileStmt() {
+    consume(TokenType::OPAREN, "Expected '(' after while in while statement");
+    Expr exp = expression();
+    consume(TokenType::CPAREN, "Expected ')' after condition in while statement");
+
+    Stmt body = statement();
+
+    return Stmt{
+        .type = StmtType::WHILE,
+        .as = {
+            .whilest = {
+                .cond = new Expr(std::move(exp)),
+                .body = new Stmt(std::move(body)),
+            },
+        },
+    };
+}
+
+Stmt Parser::forStmt() {
+    consume(TokenType::OPAREN, "Expected '(' after for in for statement");
+    Stmt* initializer;
+    if(match(TokenType::SEMICOLON)) {
+        initializer = nullptr;
+    } else if(match(TokenType::VAR)) {
+        initializer = new Stmt(std::move(varDeclaration()));
+    } else {
+        initializer = new Stmt(std::move(expressionStmt()));
+    }
+
+    Expr* condition = nullptr;
+    if(!check(TokenType::SEMICOLON)) {
+        condition = new Expr(std::move(expression()));
+    }
+    consume(TokenType::SEMICOLON, "Expect ';' after for loop condition");
+
+    Expr* increment = nullptr;
+    if(!check(TokenType::SEMICOLON)) {
+        increment = new Expr(std::move(expression()));
+    }
+    consume(TokenType::CPAREN, "Expected ')' after condition in for statement");
+
+    Stmt body = statement();
+
+    if(increment != nullptr) {
+        auto* stmts = new std::vector<Stmt>();
+        stmts->push_back(std::move(body));
+        stmts->push_back(Stmt{
+                .type = StmtType::EXPRESSION,
+                .as = {
+                    .expr = increment,
+                },
+            });
+        body = Stmt {
+            .type = StmtType::BLOCK,
+            .as = {
+                .block = {
+                    .statements = stmts,
+                },
+            },
+        };
+    }
+
+    if(condition == nullptr) {
+        condition = new Expr{
+            .type = ExprType::BOOL,
+            .as = {
+                .boolean = true,
+            },
+        };
+    }
+
+    body =  Stmt{
+        .type = StmtType::WHILE,
+        .as = {
+            .whilest = {
+                .cond = condition,
+                .body = new Stmt(std::move(body)),
+            },
+        },
+    };
+
+    if(initializer != nullptr) {
+        auto* stmts = new std::vector<Stmt>();
+        stmts->push_back(std::move(*initializer));
+        delete initializer;
+        stmts->push_back(std::move(body));
+
+        body = Stmt{
+            .type = StmtType::BLOCK,
+            .as = {
+                .block = {
+                    .statements = stmts,
+                },
+            },
+        };
+    }
+
+    return body;
 }
 
 Stmt Parser::expressionStmt() {
@@ -157,7 +283,7 @@ Expr Parser::comma() {
 }
 
 Expr Parser::ternary() {
-    Expr expr = equality();
+    Expr expr = logic_or();
 
     if(match(TokenType::QUESTION)) {
         Expr then_branch = expression();
@@ -173,6 +299,48 @@ Expr Parser::ternary() {
                     .else_branch = new Expr(std::move(else_branch))
                 }
             }
+        };
+    }
+
+    return expr;
+}
+
+Expr Parser::logic_or() {
+    Expr expr = logic_and();
+
+    while(match(TokenType::OR)) {
+        Token op = previous();
+        Expr right = logic_and();
+        expr = Expr{
+            .type = ExprType::LOGICAL,
+            .as = {
+                .logical = {
+                    .left = new Expr(std::move(expr)),
+                    .op = to_logical_op(op.type),
+                    .right = new Expr(std::move(right)),
+                },
+            },
+        };
+    }
+
+    return expr;
+}
+
+Expr Parser::logic_and() {
+    Expr expr = equality();
+
+    while(match(TokenType::AND)) {
+        Token op = previous();
+        Expr right = equality();
+        expr = Expr{
+            .type = ExprType::LOGICAL,
+            .as = {
+                .logical = {
+                    .left = new Expr(std::move(expr)),
+                    .op = to_logical_op(op.type),
+                    .right = new Expr(std::move(right)),
+                },
+            },
         };
     }
 

@@ -25,12 +25,17 @@ private:
 
     Stmt printStmt();
     Stmt block();
+    Stmt ifStmt();
+    Stmt whileStmt();
+    Stmt forStmt();
     Stmt expressionStmt();
 
     Expr expression();
     Expr assignment();
-    Expr equality();
     Expr comparision();
+    Expr logic_or();
+    Expr logic_and();
+    Expr equality();
 
     template<typename... Types>
     bool match(Types... types) {

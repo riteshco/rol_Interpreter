@@ -73,6 +73,7 @@ void Lexer::number_literal() {
 void Lexer::identifier() {
     static const std::unordered_map<std::string_view, TokenType> keywords = {
         {"and", TokenType::AND},
+        {"or", TokenType::OR},
         {"class", TokenType::CLASS},
         {"else", TokenType::ELSE},
         {"false", TokenType::FALSE},

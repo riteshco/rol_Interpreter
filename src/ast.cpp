@@ -27,3 +27,13 @@ UnaryOp to_unary_op(TokenType type) {
         assert(false && "Unreachable unary operator token");
     }
 }
+
+
+LogicalOp to_logical_op(TokenType type) {
+    switch (type) {
+    case TokenType::AND: return LogicalOp::AND;
+    case TokenType::OR: return LogicalOp::OR;
+    default:
+        assert(false && "Unreachable logical operator token");
+    }
+}
